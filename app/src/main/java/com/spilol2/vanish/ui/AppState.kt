@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import com.spilol2.vanish.engine.InpaintModelId
+import com.spilol2.vanish.engine.ModelStore
 import com.spilol2.vanish.engine.SamEmbedding
 import com.spilol2.vanish.engine.Stroke
 
@@ -31,8 +32,9 @@ private const val KEY_KEEP_ORIGINAL = "keep_original"
  * survive process death, not just screen navigation.
  */
 class AppState(context: Context) {
+    private val appContext = context.applicationContext
     private val prefs: SharedPreferences =
-        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
     var screen by mutableStateOf(Screen.Home)
 
@@ -57,14 +59,30 @@ class AppState(context: Context) {
 
     // settings — each persists to SharedPreferences immediately on write, so a
     // fully-closed-and-reopened app remembers your model choice and toggles.
+
+    /** 全部模型（内置 + 导入），导入/删除后刷新 */
+    val models: SnapshotStateList<InpaintModelId> =
+        mutableStateListOf<InpaintModelId>().apply { addAll(ModelStore.allModels(appContext)) }
+
+    /** 从存储重新载入模型列表；若当前选中项已失效则回退到 MI-GAN */
+    fun refreshModels() {
+        val fresh = ModelStore.allModels(appContext)
+        models.clear()
+        models.addAll(fresh)
+        if (fresh.none { it.id == _inpaintModel.value.id }) {
+            _inpaintModel.value = InpaintModelId.MIGAN
+            prefs.edit().putString(KEY_MODEL, InpaintModelId.MIGAN.id).apply()
+        }
+    }
+
     private val _inpaintModel = mutableStateOf(
         prefs.getString(KEY_MODEL, null)?.let { saved ->
-            InpaintModelId.entries.find { it.name == saved }
+            ModelStore.allModels(appContext).find { it.id == saved }
         } ?: InpaintModelId.MIGAN
     )
     var inpaintModel: InpaintModelId
         get() = _inpaintModel.value
-        set(v) { _inpaintModel.value = v; prefs.edit().putString(KEY_MODEL, v.name).apply() }
+        set(v) { _inpaintModel.value = v; prefs.edit().putString(KEY_MODEL, v.id).apply() }
 
     private val _dynamicColor = mutableStateOf(prefs.getBoolean(KEY_DYNAMIC_COLOR, true))
     var dynamicColor: Boolean
