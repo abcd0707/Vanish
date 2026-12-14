@@ -1,5 +1,7 @@
 package com.spilol2.vanish.ui.screens
 
+import com.spilol2.vanish.ui.L10n
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -61,18 +63,18 @@ fun androidx.compose.foundation.layout.BoxScope.TopBar(state: AppState, onBack: 
             Modifier.fillMaxWidth().padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ScrimIcon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") { onBack() }
+            ScrimIcon(Icons.AutoMirrored.Rounded.ArrowBack, L10n.t("Back")) { onBack() }
             Text(
-                "Edit",
+                L10n.t("Edit"),
                 color = Color.White,
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.weight(1f).padding(start = 6.dp),
             )
-            ScrimIcon(Icons.AutoMirrored.Rounded.Undo, "Undo", enabled = state.canUndo) {
+            ScrimIcon(Icons.AutoMirrored.Rounded.Undo, L10n.t("Undo"), enabled = state.canUndo) {
                 state.undo()
                 if (state.hapticsOnRemove) haptics.softTick()
             }
-            ScrimIcon(Icons.AutoMirrored.Rounded.Redo, "Redo", enabled = state.canRedo) {
+            ScrimIcon(Icons.AutoMirrored.Rounded.Redo, L10n.t("Redo"), enabled = state.canRedo) {
                 state.redo()
                 if (state.hapticsOnRemove) haptics.softTick()
             }
@@ -98,7 +100,7 @@ fun androidx.compose.foundation.layout.BoxScope.BottomControls(
     ) {
         // auto-detect suggestion chips (stub for now)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            SuggestChip(Icons.Rounded.AutoFixHigh, "Auto-detect watermark") {
+            SuggestChip(Icons.Rounded.AutoFixHigh, L10n.t("Auto-detect watermark")) {
                 // placeholder — real Florence-2/segmentation suggestion comes later
             }
         }
@@ -119,9 +121,9 @@ fun androidx.compose.foundation.layout.BoxScope.BottomControls(
                     state.tool = t
                     if (state.hapticsOnRemove) haptics.tick()
                 }
-                ToolButton(Icons.Rounded.TouchApp, "Tap", state.tool == Tool.Tap) { selectTool(Tool.Tap) }
-                ToolButton(Icons.Rounded.Gesture, "Lasso", state.tool == Tool.Lasso) { selectTool(Tool.Lasso) }
-                ToolButton(Icons.Rounded.Brush, "Brush", state.tool == Tool.Brush) { selectTool(Tool.Brush) }
+                ToolButton(Icons.Rounded.TouchApp, L10n.t("Tap"), state.tool == Tool.Tap) { selectTool(Tool.Tap) }
+                ToolButton(Icons.Rounded.Gesture, L10n.t("Lasso"), state.tool == Tool.Lasso) { selectTool(Tool.Lasso) }
+                ToolButton(Icons.Rounded.Brush, L10n.t("Brush"), state.tool == Tool.Brush) { selectTool(Tool.Brush) }
             }
             // remove FAB
             Row(
@@ -143,7 +145,7 @@ fun androidx.compose.foundation.layout.BoxScope.BottomControls(
                     modifier = Modifier.size(20.dp),
                 )
                 Text(
-                    "Remove",
+                    L10n.t("Remove"),
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                     fontWeight = FontWeight.SemiBold,
                     style = MaterialTheme.typography.titleSmall,
