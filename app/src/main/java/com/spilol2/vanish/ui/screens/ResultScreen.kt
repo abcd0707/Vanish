@@ -1,5 +1,7 @@
 package com.spilol2.vanish.ui.screens
 
+import com.spilol2.vanish.ui.L10n
+
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animate
@@ -115,10 +117,10 @@ fun ResultScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Result") },
+                title = { Text(L10n.t("Result")) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = L10n.t("Back"))
                     }
                 },
                 actions = {
@@ -126,9 +128,9 @@ fun ResultScreen(
                         scope.launch {
                             val uri = withContext(Dispatchers.IO) { saveToGallery(context, after) }
                             if (uri != null) shareImage(context, uri)
-                            else { if (state.hapticsOnRemove) haptics.warning(); snackbar.showSnackbar("Couldn't prepare image") }
+                            else { if (state.hapticsOnRemove) haptics.warning(); snackbar.showSnackbar(L10n.t("Couldn't prepare image")) }
                         }
-                    }) { Icon(Icons.Rounded.Share, contentDescription = "Share") }
+                    }) { Icon(Icons.Rounded.Share, contentDescription = L10n.t("Share")) }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.surface,
@@ -237,11 +239,11 @@ fun ResultScreen(
                         },
                 ) {
                     // after = base
-                    Image(afterImg, contentDescription = "After", modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+                    Image(afterImg, contentDescription = L10n.t("After"), modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
                     // before = clipped to the left of the divider
                     Image(
                         beforeImg,
-                        contentDescription = "Before",
+                        contentDescription = L10n.t("Before"),
                         contentScale = ContentScale.Fit,
                         modifier = Modifier
                             .fillMaxSize()
@@ -281,8 +283,8 @@ fun ResultScreen(
                         }
                     }
                 }
-                Tag("BEFORE", Modifier.align(Alignment.TopStart), Color(0x8C0C0E14), Color.White)
-                Tag("AFTER", Modifier.align(Alignment.TopEnd), Color(0xB8005048), Color(0xFF9FF6E8))
+                Tag(L10n.t("BEFORE"), Modifier.align(Alignment.TopStart), Color(0x8C0C0E14), Color.White)
+                Tag(L10n.t("AFTER"), Modifier.align(Alignment.TopEnd), Color(0xB8005048), Color(0xFF9FF6E8))
             }
 
             // meta
@@ -293,7 +295,7 @@ fun ResultScreen(
                 )
                 val secs = if (state.lastMs > 0) " · ${"%.1f".format(state.lastMs / 1000f)} s" else ""
                 Text(
-                    "Processed on device$secs",
+                    L10n.t("Processed on device") + secs,
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -305,14 +307,14 @@ fun ResultScreen(
                     scope.launch {
                         val uri = withContext(Dispatchers.IO) { saveToGallery(context, after) }
                         if (state.hapticsOnRemove) { if (uri != null) haptics.success() else haptics.warning() }
-                        snackbar.showSnackbar(if (uri != null) "Saved to gallery" else "Save failed")
+                        snackbar.showSnackbar(if (uri != null) L10n.t("Saved to gallery") else L10n.t("Save failed"))
                     }
                 },
                 modifier = Modifier.fillMaxWidth().height(48.dp),
             ) {
                 Icon(Icons.Rounded.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.size(8.dp))
-                Text("Save to gallery")
+                Text(L10n.t("Save to gallery"))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 FilledTonalButton(
@@ -320,13 +322,13 @@ fun ResultScreen(
                         scope.launch {
                             val uri = withContext(Dispatchers.IO) { saveToGallery(context, after) }
                             if (uri != null) shareImage(context, uri)
-                            else { if (state.hapticsOnRemove) haptics.warning(); snackbar.showSnackbar("Couldn't prepare image") }
+                            else { if (state.hapticsOnRemove) haptics.warning(); snackbar.showSnackbar(L10n.t("Couldn't prepare image")) }
                         }
                     },
-                ) { Text("Share") }
-                TextButton(onClick = onBack) { Text("Continue editing") }
+                ) { Text(L10n.t("Share")) }
+                TextButton(onClick = onBack) { Text(L10n.t("Continue editing")) }
                 Spacer(Modifier.weight(1f))
-                TextButton(onClick = onDone) { Text("Done") }
+                TextButton(onClick = onDone) { Text(L10n.t("Done")) }
             }
         }
     }
