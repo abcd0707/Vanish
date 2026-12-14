@@ -14,11 +14,7 @@ val keystoreProps = Properties().apply {
 
 android {
     namespace = "com.spilol2.vanish"
-    compileSdk {
-        version = release(36) {
-            minorApiLevel = 1
-        }
-    }
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.spilol2.vanish"
@@ -28,6 +24,10 @@ android {
         versionName = "0.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        ndk {
+            abiFilters += "arm64-v8a"
+        }
     }
 
     signingConfigs {
@@ -43,12 +43,14 @@ android {
 
     buildTypes {
         release {
+            // 开启 R8 代码压缩与资源缩减
             optimization {
-                enable = false
+                enable = true
             }
-            if (keystoreProps.isNotEmpty()) {
-                signingConfig = signingConfigs.getByName("release")
-            }
+            isShrinkResources = true
+            isMinifyEnabled = true
+            // 用 debug 签名，方便直接安装验证
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
     compileOptions {
@@ -59,8 +61,9 @@ android {
         compose = true
     }
     androidResources {
-        // ONNX Runtime memory-maps the model; keep it uncompressed in the APK.
-        noCompress += "onnx"
+        // MI-GAN / SAM 模型用 assets.readBytes() 读进内存（非 mmap），允许 APK deflate 压缩以减小体积。
+        // LaMa 是 .xz 压缩包（已压到极限，deflate 再压无收益），且解压到文件后 mmap，不受影响。
+        // 不设置 noCompress，让这些资产走默认压缩。
     }
 }
 
@@ -75,6 +78,7 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.onnxruntime.android)
+    implementation(libs.xz)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
