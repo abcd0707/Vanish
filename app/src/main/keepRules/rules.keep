@@ -1,12 +1,23 @@
-# Add project specific R8 rules here.
-# AGP will combine all keep rule files in src/main/keepRules to pass to R8
-#
-# For more details, see
-#   https://d.android.com/r/tools/r8/keep-rules
+# 项目特定 R8 规则
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# 保留我们自己的所有类（Compose 入口、状态、引擎、枚举），避免反射/序列化被裁
+-keep class com.spilol2.vanish.** { *; }
+
+# ONNX Runtime：native 库通过 JNI 按类名/方法名查找，必须保留
+-keep class ai.onnxruntime.** { *; }
+-keep class org.tukaani.xz.** { *; }
+
+# JNI 回调的 native 方法不要混淆改名
+-keepclasseswithmembernames class * {
+    native <methods>;
+}
+
+# Compose compiler 会为 @Composable 生成必要的 keep 规则，这里不整体保留 androidx.compose
+-dontwarn androidx.compose.**
+-dontwarn kotlinx.coroutines.**
+
+# 保留注解，Compose / kotlinx 序列化需要
+-keepattributes *Annotation*
+-keepattributes Signature
+-keepattributes InnerClasses
+-keepattributes EnclosingMethod
