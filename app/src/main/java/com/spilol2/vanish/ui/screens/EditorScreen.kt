@@ -1,5 +1,7 @@
 package com.spilol2.vanish.ui.screens
 
+import com.spilol2.vanish.ui.L10n
+
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -126,7 +128,7 @@ fun EditorScreen(
 
     fun remove() {
         if (MaskRaster.isEmpty(state.strokes)) {
-            toast = "Circle something to remove first"
+            toast = L10n.t("Circle something to remove first")
             if (state.hapticsOnRemove) haptics.warning()
             return
         }
@@ -161,11 +163,11 @@ fun EditorScreen(
                             val emb = state.embedding
                             when {
                                 emb == null && state.encoding -> {
-                                    toast = "Preparing tap-to-select…"
+                                    toast = L10n.t("Preparing tap-to-select…")
                                     if (state.hapticsOnRemove) haptics.warning()
                                 }
                                 emb == null -> {
-                                    toast = "Tap-to-select unavailable — use lasso or brush"
+                                    toast = L10n.t("Tap-to-select unavailable — use lasso or brush")
                                     if (state.hapticsOnRemove) haptics.warning()
                                 }
                                 else -> scope.launch {
@@ -291,7 +293,7 @@ fun EditorScreen(
                             .graphicsLayer { scaleX = scale; scaleY = scale; rotationZ = spin },
                     )
                     Spacer(Modifier.height(14.dp))
-                    Text("Removing…", color = Color.White, style = MaterialTheme.typography.bodyMedium)
+                    Text(L10n.t("Removing…"), color = Color.White, style = MaterialTheme.typography.bodyMedium)
                 }
             }
         }
