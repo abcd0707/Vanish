@@ -61,6 +61,7 @@ fun VanishApp(
             Screen.Settings -> SettingsScreen(
                 state = state,
                 onBack = { state.screen = Screen.Home },
+                onModelDeleted = { inpainter.release(it) },
             )
         }
     }
