@@ -14,6 +14,9 @@ import kotlinx.coroutines.withContext
  */
 interface Inpainter {
     suspend fun inpaint(source: Bitmap, mask: Bitmap, model: InpaintModelId): Bitmap
+
+    /** 释放指定模型的缓存资源（默认空实现） */
+    fun release(model: InpaintModelId) {}
 }
 
 /**
