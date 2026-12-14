@@ -12,12 +12,14 @@ import androidx.compose.ui.platform.LocalContext
 import com.spilol2.vanish.engine.OnnxInpainter
 import com.spilol2.vanish.engine.Segmenter
 import com.spilol2.vanish.ui.AppState
+import com.spilol2.vanish.ui.L10n
 import com.spilol2.vanish.ui.VanishApp
 import com.spilol2.vanish.ui.theme.VanishTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        L10n.init(this)
         enableEdgeToEdge()
         setContent {
             val context = LocalContext.current
