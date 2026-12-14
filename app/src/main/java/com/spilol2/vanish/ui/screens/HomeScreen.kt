@@ -1,5 +1,7 @@
 package com.spilol2.vanish.ui.screens
 
+import com.spilol2.vanish.ui.L10n
+
 import android.graphics.Bitmap
 import android.net.Uri
 import android.util.Size
@@ -106,7 +108,7 @@ fun HomeScreen(
                 },
                 actions = {
                     IconButton(onClick = { haptics.tick(); onOpenSettings() }) {
-                        Icon(Icons.Rounded.Settings, contentDescription = "Settings")
+                        Icon(Icons.Rounded.Settings, contentDescription = L10n.t("Settings"))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -147,12 +149,12 @@ fun HomeScreen(
                     }
                     Spacer(Modifier.height(14.dp))
                     Text(
-                        "Clean up any photo.",
+                        L10n.t("Clean up any photo."),
                         style = MaterialTheme.typography.headlineSmall,
                     )
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        "Circle an object or watermark to erase it. Everything runs on your phone.",
+                        L10n.t("Circle an object or watermark to erase it. Everything runs on your phone."),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                     Spacer(Modifier.height(16.dp))
@@ -170,10 +172,10 @@ fun HomeScreen(
                         ) {
                             Icon(Icons.Rounded.PhotoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.size(8.dp))
-                            Text("Choose photo")
+                            Text(L10n.t("Choose photo"))
                         }
                         FilledTonalIconButton(onClick = { haptics.click(); pick() }) {
-                            Icon(Icons.Rounded.PhotoCamera, contentDescription = "Camera")
+                            Icon(Icons.Rounded.PhotoCamera, contentDescription = L10n.t("Camera"))
                         }
                     }
                 }
@@ -197,7 +199,7 @@ fun HomeScreen(
                             .background(MaterialTheme.colorScheme.primary)
                     )
                     Text(
-                        "Processed on device",
+                        L10n.t("Processed on device"),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -205,7 +207,7 @@ fun HomeScreen(
             }
 
             Spacer(Modifier.height(4.dp))
-            Text("Recent", style = MaterialTheme.typography.titleMedium)
+            Text(L10n.t("Recent"), style = MaterialTheme.typography.titleMedium)
             if (recents.isEmpty()) {
                 EmptyRecents()
             } else {
@@ -277,7 +279,7 @@ private fun EmptyRecents() {
                 modifier = Modifier.size(28.dp),
             )
             Text(
-                "Your edits will show up here",
+                L10n.t("Your edits will show up here"),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
