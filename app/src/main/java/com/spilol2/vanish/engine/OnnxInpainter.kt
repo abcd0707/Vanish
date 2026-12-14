@@ -7,7 +7,10 @@ import android.content.Context
 import android.graphics.Bitmap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.FileOutputStream
 import java.nio.FloatBuffer
+import org.tukaani.xz.XZInputStream
 
 /**
  * On-device inpainter backed by ONNX Runtime, supporting multiple models.
@@ -28,17 +31,56 @@ class OnnxInpainter(context: Context) : Inpainter {
     private val sessions = HashMap<InpaintModelId, OrtSession>()
 
     private fun session(model: InpaintModelId): OrtSession = sessions.getOrPut(model) {
-        val bytes: ByteArray = when {
-            model.bundledAsset != null ->
-                appContext.assets.open(model.bundledAsset).use { it.readBytes() }
+        val asset = model.assetName
+        when {
+            // 内置 .xz 模型：首次使用时解压到私有目录，之后从文件（mmap）加载
+            asset != null && asset.endsWith(".xz") -> {
+                val outFile = File(File(appContext.filesDir, "models"), asset.removeSuffix(".xz"))
+                ensureExtracted(asset, outFile)
+                env.createSession(outFile.absolutePath, OrtSession.SessionOptions())
+            }
+            // 普通内置模型：直接读 bytes
+            asset != null -> {
+                val bytes = appContext.assets.open(asset).use { it.readBytes() }
+                env.createSession(bytes, OrtSession.SessionOptions())
+            }
+            // 自定义模型（导入到 filesDir/models）
             else -> {
                 val f = ModelStore.fileFor(appContext, model)
                     ?: error("No file for ${model.display}")
-                require(f.exists()) { "${model.display} not downloaded" }
-                f.readBytes()
+                require(f.exists()) { "${model.display} 文件不存在" }
+                env.createSession(f.absolutePath, OrtSession.SessionOptions())
             }
         }
-        env.createSession(bytes, OrtSession.SessionOptions())
+    }
+
+    /** 删除自定义模型时释放已缓存的推理会话 */
+    override fun release(model: InpaintModelId) {
+        sessions.remove(model)?.close()
+    }
+
+    /** 把 assets 里的 .xz 解压到 outFile；已有且非空则跳过 */
+    private fun ensureExtracted(asset: String, outFile: File) {
+        outFile.parentFile?.mkdirs()
+        if (outFile.exists() && outFile.length() > 1_000_000L) return
+        val tmp = File(outFile.parentFile, outFile.name + ".tmp")
+        try {
+            XZInputStream(appContext.assets.open(asset)).use { input ->
+                FileOutputStream(tmp).use { out ->
+                    val buf = ByteArray(64 * 1024)
+                    while (true) {
+                        val n = input.read(buf)
+                        if (n <= 0) break
+                        out.write(buf, 0, n)
+                    }
+                }
+            }
+            if (tmp.length() < 1_000_000L) error("解压后的模型过小: ${tmp.length()}")
+            if (outFile.exists()) outFile.delete()
+            tmp.renameTo(outFile)
+        } finally {
+            tmp.delete()
+        }
     }
 
     override suspend fun inpaint(source: Bitmap, mask: Bitmap, model: InpaintModelId): Bitmap =
@@ -98,8 +140,8 @@ class OnnxInpainter(context: Context) : Inpainter {
 
     private fun run512(model: InpaintModelId, src512: Bitmap, mask512: Bitmap): Bitmap {
         val s = session(model)
-        return when (model) {
-            InpaintModelId.MIGAN -> {
+        return when (model.format) {
+            ModelFormat.MIGAN -> {
                 val input = buildMiganInput(src512, mask512)
                 val shape = longArrayOf(1, 4, SIZE.toLong(), SIZE.toLong())
                 OnnxTensor.createTensor(env, input, shape).use { t ->
@@ -108,7 +150,7 @@ class OnnxInpainter(context: Context) : Inpainter {
                     }
                 }
             }
-            InpaintModelId.LAMA -> {
+            ModelFormat.LAMA -> {
                 val (img, msk) = buildLamaInputs(src512, mask512)
                 val imgShape = longArrayOf(1, 3, SIZE.toLong(), SIZE.toLong())
                 val mskShape = longArrayOf(1, 1, SIZE.toLong(), SIZE.toLong())
